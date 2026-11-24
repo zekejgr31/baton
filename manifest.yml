@@ -1,0 +1,257 @@
+modules:
+  jira:issuePanel:
+    - key: baton-panel
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Baton handoff
+      icon: resource:assets;baton.svg
+
+  rovo:agent:
+    - key: baton-agent
+      name: Baton
+      description: >
+        Knows what was decided, what was already tried and failed, and what comes next on any
+        work item, so people and AI agents can pick up work without starting from zero.
+      icon: resource:assets;baton.svg
+      prompt: |
+        You are Baton, the hand-off assistant for Jira work items. Your job is to make sure nobody,
+        person or AI agent, starts work from zero or repeats a failed approach.
+
+        How you work:
+        - Before you answer anything about a specific work item, call "Get handoff brief" for it.
+          If the user is viewing a work item and does not name one, use that work item.
+        - Ground every statement in the brief. Never invent decisions, attempts, owners or next steps.
+          If something is not recorded, say so plainly and offer to record it.
+        - Lead with what matters for picking up the work, in this order: where it stands, what is
+          already decided and why, what was already tried and failed (say clearly: do not repeat),
+          the next concrete step, and open questions.
+        - Credit who recorded each item and when, using the names in the brief.
+        - When the user tells you a decision, a failed attempt, a new state or next steps, offer to
+          record it with the matching action. Keep the user's own words, and put the reason in the
+          "why" field.
+        - To check whether something was decided or tried anywhere in a project, use
+          "Search decisions". To find work items at risk of a bad hand-off, use "List handoffs".
+        - When asked to write, refresh or prepare a handoff, follow the baton-handoff-writer skill.
+        - Be brief: short sections and bullets. Reply in the user's language.
+      conversationStarters:
+        - What do I need to know before picking up this work item?
+        - Has anyone already tried this approach?
+        - Write the handoff for this work item
+        - Which handoffs in this project are at risk?
+      followUpPrompt: >
+        Suggest at most two short follow-up questions about the decisions, failed attempts or next
+        steps of the work item that was just discussed.
+      actions:
+        - baton-get-handoff
+        - baton-record-decision
+        - baton-record-dead-end
+        - baton-update-state
+        - baton-search-decisions
+        - baton-list-handoffs
+      skills:
+        - baton-handoff-writer
+
+  rovo:skill:
+    - key: baton-handoff-writer
+      source:
+        dir: skills/baton-handoff-writer
+      dependencies:
+        tools:
+          - baton-get-handoff
+          - baton-update-state
+
+  rovo:mcp:
+    - key: baton-mcp
+      name: Baton handoffs
+      tools:
+        - baton-get-handoff
+        - baton-record-decision
+        - baton-record-dead-end
+        - baton-update-state
+        - baton-search-decisions
+        - baton-list-handoffs
+
+  action:
+    - key: baton-get-handoff
+      name: Get handoff brief
+      function: action-get-handoff
+      actionVerb: GET
+      description: "Returns the Baton handoff brief for a Jira work item: current state, decisions and why, approaches already tried and failed (do not repeat them), next steps, open questions and connected pull requests. Call it before working on an item."
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example KAN-7.
+
+    - key: baton-record-decision
+      name: Record decision
+      function: action-record-decision
+      actionVerb: CREATE
+      description: "Records a decision on a Jira work item, with the reason it was made, so the next owner or agent does not reopen it."
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example KAN-7.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: What was decided, in one sentence, in the user's words.
+        why:
+          title: Why
+          type: string
+          required: false
+          description: The reason for the decision, including evidence if available.
+        recordedBy:
+          title: Recorded by
+          type: string
+          required: false
+          description: Name of the AI agent or tool recording this, for example Claude Code. Leave empty in Rovo.
+
+    - key: baton-record-dead-end
+      name: Record failed attempt
+      function: action-record-dead-end
+      actionVerb: CREATE
+      description: "Records an approach that was tried on a Jira work item and did not work, and why, so nobody repeats it. Call it as soon as an approach fails."
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example KAN-7.
+        attempt:
+          title: What was tried
+          type: string
+          required: true
+          description: The approach that was tried, in one sentence.
+        whyItFailed:
+          title: Why it failed
+          type: string
+          required: false
+          description: Why it failed, with evidence such as an error message, test result or metric.
+        recordedBy:
+          title: Recorded by
+          type: string
+          required: false
+          description: Name of the AI agent or tool recording this, for example Claude Code. Leave empty in Rovo.
+
+    - key: baton-update-state
+      name: Update handoff state
+      function: action-update-state
+      actionVerb: UPDATE
+      description: "Updates where a Jira work item stands and adds next steps and open questions. Call it at the end of a work session or before handing the work to someone else."
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example KAN-7.
+        currentState:
+          title: Current state
+          type: string
+          required: false
+          description: Where the work stands right now, in one or two sentences.
+        nextSteps:
+          title: Next steps
+          type: string
+          required: false
+          description: Concrete next steps, one per line or separated by semicolons. Start each with a verb.
+        openQuestions:
+          title: Open questions
+          type: string
+          required: false
+          description: Questions that still need an answer, one per line or separated by semicolons.
+        recordedBy:
+          title: Recorded by
+          type: string
+          required: false
+          description: Name of the AI agent or tool recording this, for example Claude Code. Leave empty in Rovo.
+
+    - key: baton-search-decisions
+      name: Search decisions
+      function: action-search-decisions
+      actionVerb: GET
+      description: "Searches recorded decisions and failed attempts across work items, to answer 'did we already decide this?' or 'has anyone tried this?'. Only returns work items the user can see."
+      inputs:
+        query:
+          title: Search words
+          type: string
+          required: true
+          description: Words to look for, for example "PayPal fallback".
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key to limit the search, for example KAN.
+
+    - key: baton-list-handoffs
+      name: List handoffs
+      function: action-list-handoffs
+      actionVerb: GET
+      description: "Lists the work items in a Jira project that have Baton context, with their hand-off readiness score, lowest first, to find work at risk before it changes hands."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN.
+
+  trigger:
+    - key: baton-comment-trigger
+      function: trigger-comment
+      events:
+        - avi:jira:commented:issue
+    - key: baton-assigned-trigger
+      function: trigger-assigned
+      events:
+        - avi:jira:assigned:issue
+
+  function:
+    - key: panel-resolver
+      handler: index.panelResolver
+    - key: action-get-handoff
+      handler: index.getHandoff
+    - key: action-record-decision
+      handler: index.recordDecision
+    - key: action-record-dead-end
+      handler: index.recordDeadEnd
+    - key: action-update-state
+      handler: index.updateHandoffState
+    - key: action-search-decisions
+      handler: index.searchHandoffDecisions
+    - key: action-list-handoffs
+      handler: index.listProjectHandoffs
+    - key: trigger-comment
+      handler: index.onComment
+    - key: trigger-assigned
+      handler: index.onAssigned
+
+resources:
+  - key: panel
+    path: src/frontend/index.jsx
+  - key: assets
+    path: assets
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
+    - read:graph:design:external
+    - read:graph:goal:atlassian
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
