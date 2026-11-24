@@ -1,7 +1,7 @@
 /** Backend for the Jira work item panel. */
 import Resolver from '@forge/resolver';
 import { ALL_TYPES, ITEM_TYPES } from './core/record.js';
-import { BatonError, capture, getBrief, remove, resolveActor, toggle } from './service.js';
+import { BatonError, capture, getBrief, projectBoard, remove, resolveActor, toggle } from './service.js';
 
 const resolver = new Resolver();
 
@@ -62,6 +62,11 @@ resolver.define(
       actor: await resolveActor({ source: 'panel', accountId: context?.accountId }),
     });
   }),
+);
+
+resolver.define(
+  'board',
+  guard(async (_payload, context) => projectBoard({ projectKey: context?.extension?.project?.key })),
 );
 
 export const handler = resolver.getDefinitions();

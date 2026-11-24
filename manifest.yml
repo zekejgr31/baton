@@ -8,6 +8,15 @@ modules:
       title: Baton handoff
       icon: resource:assets;baton.svg
 
+  jira:projectPage:
+    - key: baton-board
+      resource: board
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Hand-off board
+      icon: resource:assets;baton.svg
+
   rovo:agent:
     - key: baton-agent
       name: Baton
@@ -234,6 +243,8 @@ modules:
 resources:
   - key: panel
     path: src/frontend/index.jsx
+  - key: board
+    path: src/frontend/board.jsx
   - key: assets
     path: assets
 

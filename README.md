@@ -14,6 +14,7 @@ everywhere work happens:
 | Where | What you get |
 |---|---|
 | **Jira work item panel** | The brief, a hand-off readiness score (0 to 100) and what is missing |
+| **Hand-off board** (project page) | Every tracked work item, riskiest first, with stale states and gaps |
 | **Any Jira comment** | Zero-friction capture: start a line with `Decision:`, `Tried:`, `Next:`, `State:` or `Question:` |
 | **Reassignment** | An automatic hand-off note for the new owner, with what is decided, what not to repeat and what is next |
 | **Rovo** | The *Baton* agent answers "what do I need to know before picking this up?" and records new context |
@@ -44,6 +45,7 @@ everywhere work happens:
 | Module | Key | Purpose |
 |---|---|---|
 | `jira:issuePanel` | `baton-panel` | Brief, readiness, capture form, MCP setup |
+| `jira:projectPage` | `baton-board` | Project-wide hand-off readiness, riskiest first |
 | `rovo:agent` | `baton-agent` | Conversational hand-offs |
 | `rovo:skill` | `baton-handoff-writer` | Playbook for writing a hand-off |
 | `rovo:mcp` | `baton-mcp` | Exposes the six actions as MCP tools |

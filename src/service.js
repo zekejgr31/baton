@@ -143,6 +143,46 @@ export async function searchDecisions({ query, projectKey }) {
   return lines.join('\n');
 }
 
+/** Data for the project-level hand-off board: every work item with Baton context, riskiest first. */
+export async function projectBoard({ projectKey }) {
+  const key = String(projectKey ?? '').trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new BatonError('Open this page from a Jira project.');
+  const now = new Date();
+  const rows = (await visibleRecords(key)).map(({ record, meta }) => {
+    const score = readiness(record, now);
+    const c = counts(record);
+    const stateAgeDays = record.state?.at ? Math.floor((now - new Date(record.state.at)) / 86_400_000) : null;
+    return {
+      key: meta.key,
+      summary: meta.summary,
+      status: meta.status,
+      statusCategory: meta.statusCategory,
+      assignee: meta.assignee?.displayName ?? null,
+      score: score.score,
+      level: score.level,
+      topGap: score.tips[0] ?? null,
+      ...c,
+      stateAgeDays,
+      updatedAt: record.updatedAt,
+      updatedLabel: relativeTime(record.updatedAt, now),
+    };
+  });
+  rows.sort((a, b) => a.score - b.score);
+  const open = rows.filter((r) => r.statusCategory !== 'done');
+  return {
+    projectKey: key,
+    rows,
+    summary: {
+      tracked: rows.length,
+      atRisk: open.filter((r) => r.level === 'low').length,
+      stale: open.filter((r) => r.stateAgeDays !== null && r.stateAgeDays > 7).length,
+      average: rows.length ? Math.round(rows.reduce((s, r) => s + r.score, 0) / rows.length) : 0,
+      deadEnds: rows.reduce((s, r) => s + r.deadEnds, 0),
+      decisions: rows.reduce((s, r) => s + r.decisions, 0),
+    },
+  };
+}
+
 export async function listHandoffs({ projectKey }) {
   const key = String(projectKey ?? '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new BatonError('Give me a project key, for example KAN.');
