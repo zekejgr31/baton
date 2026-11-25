@@ -29,7 +29,7 @@ everywhere work happens:
  MCP tools ──────┘   (Forge KVS, per     └── Hand-off comment on reassignment
                       work item)
                           ▲
-            Teamwork Graph: linked pull requests, deployments, designs and goals
+            Teamwork Graph: linked pull requests and deployments
 ```
 
 - **Capture** from comments (English and Spanish markers), the panel, Rovo, or MCP. Every item keeps
@@ -37,7 +37,7 @@ everywhere work happens:
 - **Readiness score**: current state (35), an open next step (25), decisions (20), failed attempts
   (10) and freshness (10). The panel tells you exactly what to add.
 - **Connected work** comes from the Teamwork Graph API (curated queries for linked pull requests,
-  deployments, designs and goals), so the brief shows the code and goals behind the work item.
+  deployments), so the brief shows the code and releases behind the work item.
 - **Privacy**: reads run as the user, and cross-item search only returns work items the user can see.
 
 ## Modules

@@ -1,6 +1,6 @@
 /**
- * Teamwork Graph: connected work for a work item (pull requests, deployments,
- * designs and goals), using Atlassian's curated queries. Each lookup is
+ * Teamwork Graph: connected work for a work item (pull requests and
+ * deployments), using Atlassian's curated queries. Each lookup is
  * independent so one missing integration never blanks the whole brief.
  */
 import api from '@forge/api';
@@ -18,18 +18,6 @@ const LOOKUPS = [
     kind: 'Deployment',
     field: 'jiraWorkItemLinkedExternalDeployments',
     fragment: '... on ExternalDeployment { id displayName url }',
-    label: (n) => n.displayName,
-  },
-  {
-    kind: 'Design',
-    field: 'jiraWorkItemLinkedExternalDesigns',
-    fragment: '... on ExternalDesign { id displayName url }',
-    label: (n) => n.displayName,
-  },
-  {
-    kind: 'Goal',
-    field: 'jiraWorkItemGoals',
-    fragment: '... on AtlassianGoal { id displayName url }',
     label: (n) => n.displayName,
   },
 ];

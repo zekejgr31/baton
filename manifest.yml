@@ -276,8 +276,6 @@ permissions:
     - read:graph:issue:jira
     - read:graph:pull-request:external
     - read:graph:deployment:external
-    - read:graph:design:external
-    - read:graph:goal:atlassian
 
 app:
   runtime:
