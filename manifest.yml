@@ -21,8 +21,9 @@ modules:
     - key: baton-agent
       name: Baton
       description: >
-        Knows what was decided, what was already tried and failed, and what comes next on any
-        work item, so people and AI agents can pick up work without starting from zero.
+        Knows what was decided, what was already tried and failed, and what
+        comes next on any work item, so people and AI agents can pick up work
+        without starting from zero.
       icon: resource:assets;baton.svg
       prompt: |
         You are Baton, the hand-off assistant for Jira work items. Your job is to make sure nobody,
@@ -50,8 +51,8 @@ modules:
         - Write the handoff for this work item
         - Which handoffs in this project are at risk?
       followUpPrompt: >
-        Suggest at most two short follow-up questions about the decisions, failed attempts or next
-        steps of the work item that was just discussed.
+        Suggest at most two short follow-up questions about the decisions,
+        failed attempts or next steps of the work item that was just discussed.
       actions:
         - baton-get-handoff
         - baton-record-decision
@@ -87,7 +88,10 @@ modules:
       name: Get handoff brief
       function: action-get-handoff
       actionVerb: GET
-      description: "Returns the Baton handoff brief for a Jira work item: current state, decisions and why, approaches already tried and failed (do not repeat them), next steps, open questions and connected pull requests. Call it before working on an item."
+      description: "Returns the Baton handoff brief for a Jira work item: current
+        state, decisions and why, approaches already tried and failed (do not
+        repeat them), next steps, open questions and connected pull requests.
+        Call it before working on an item."
       inputs:
         issueKey:
           title: Work item key
@@ -99,7 +103,8 @@ modules:
       name: Record decision
       function: action-record-decision
       actionVerb: CREATE
-      description: "Records a decision on a Jira work item, with the reason it was made, so the next owner or agent does not reopen it."
+      description: "Records a decision on a Jira work item, with the reason it was
+        made, so the next owner or agent does not reopen it."
       inputs:
         issueKey:
           title: Work item key
@@ -120,13 +125,16 @@ modules:
           title: Recorded by
           type: string
           required: false
-          description: Name of the AI agent or tool recording this, for example Claude Code. Leave empty in Rovo.
+          description: Name of the AI agent or tool recording this, for example Claude
+            Code. Leave empty in Rovo.
 
     - key: baton-record-dead-end
       name: Record failed attempt
       function: action-record-dead-end
       actionVerb: CREATE
-      description: "Records an approach that was tried on a Jira work item and did not work, and why, so nobody repeats it. Call it as soon as an approach fails."
+      description: "Records an approach that was tried on a Jira work item and did not
+        work, and why, so nobody repeats it. Call it as soon as an approach
+        fails."
       inputs:
         issueKey:
           title: Work item key
@@ -142,18 +150,22 @@ modules:
           title: Why it failed
           type: string
           required: false
-          description: Why it failed, with evidence such as an error message, test result or metric.
+          description: Why it failed, with evidence such as an error message, test result
+            or metric.
         recordedBy:
           title: Recorded by
           type: string
           required: false
-          description: Name of the AI agent or tool recording this, for example Claude Code. Leave empty in Rovo.
+          description: Name of the AI agent or tool recording this, for example Claude
+            Code. Leave empty in Rovo.
 
     - key: baton-update-state
       name: Update handoff state
       function: action-update-state
       actionVerb: UPDATE
-      description: "Updates where a Jira work item stands and adds next steps and open questions. Call it at the end of a work session or before handing the work to someone else."
+      description: "Updates where a Jira work item stands and adds next steps and open
+        questions. Call it at the end of a work session or before handing the
+        work to someone else."
       inputs:
         issueKey:
           title: Work item key
@@ -169,23 +181,28 @@ modules:
           title: Next steps
           type: string
           required: false
-          description: Concrete next steps, one per line or separated by semicolons. Start each with a verb.
+          description: Concrete next steps, one per line or separated by semicolons. Start
+            each with a verb.
         openQuestions:
           title: Open questions
           type: string
           required: false
-          description: Questions that still need an answer, one per line or separated by semicolons.
+          description: Questions that still need an answer, one per line or separated by
+            semicolons.
         recordedBy:
           title: Recorded by
           type: string
           required: false
-          description: Name of the AI agent or tool recording this, for example Claude Code. Leave empty in Rovo.
+          description: Name of the AI agent or tool recording this, for example Claude
+            Code. Leave empty in Rovo.
 
     - key: baton-search-decisions
       name: Search decisions
       function: action-search-decisions
       actionVerb: GET
-      description: "Searches recorded decisions and failed attempts across work items, to answer 'did we already decide this?' or 'has anyone tried this?'. Only returns work items the user can see."
+      description: "Searches recorded decisions and failed attempts across work items,
+        to answer 'did we already decide this?' or 'has anyone tried this?'.
+        Only returns work items the user can see."
       inputs:
         query:
           title: Search words
@@ -202,7 +219,9 @@ modules:
       name: List handoffs
       function: action-list-handoffs
       actionVerb: GET
-      description: "Lists the work items in a Jira project that have Baton context, with their hand-off readiness score, lowest first, to find work at risk before it changes hands."
+      description: "Lists the work items in a Jira project that have Baton context,
+        with their hand-off readiness score, lowest first, to find work at risk
+        before it changes hands."
       inputs:
         projectKey:
           title: Project key
@@ -265,4 +284,4 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/1fd0bdcd-05c7-451c-8981-06be6bc58617
