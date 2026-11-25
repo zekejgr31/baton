@@ -7,7 +7,7 @@ import { adfToText, parseItems } from './core/parse.js';
 import { addItem, hasContent, makeActor } from './core/record.js';
 import { HANDOFF_SIGNATURE, buildHandoffCommentAdf } from './core/render.js';
 import { loadRecord, updateRecord } from './store.js';
-import { addCommentAsApp, getCommentAsApp, getIssueAsApp } from './jira.js';
+import { addCommentAsApp, getCommentAsApp, getIssueAsApp, getUserNameAsApp } from './jira.js';
 
 const HANDOFF_COOLDOWN_MS = 10 * 60 * 1000;
 
@@ -23,9 +23,12 @@ export async function onComment(event) {
   const items = parseItems(text);
   if (!items.length) return;
 
+  // Comment events carry only the author's accountId; look the name up so the
+  // panel credits a person instead of "Someone".
+  const authorId = comment.author?.accountId;
   const actor = makeActor({
-    accountId: comment.author?.accountId,
-    name: comment.author?.displayName,
+    accountId: authorId,
+    name: comment.author?.displayName ?? (await getUserNameAsApp(authorId)),
     source: 'comment',
   });
   await updateRecord(issueKey, (current) => {

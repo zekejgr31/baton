@@ -46,6 +46,24 @@ export async function getMyself() {
   }
 }
 
+/**
+ * Display name for an account. Product events (for example a new comment)
+ * only carry the accountId, so triggers look the name up here.
+ */
+export async function getUserNameAsApp(accountId) {
+  if (!accountId) return null;
+  try {
+    const res = await api.asApp().requestJira(route`/rest/api/3/user?accountId=${accountId}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const user = await res.json();
+    return user?.displayName ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Posts a comment as the app (used for the automatic hand-off note). */
 export async function addCommentAsApp(issueKey, adfBody) {
   const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
