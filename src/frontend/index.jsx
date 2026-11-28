@@ -28,6 +28,21 @@ import { invoke, rovo } from '@forge/bridge';
 import { actorLabel, relativeTime } from '../core/render.js';
 
 const AGENT = { type: 'forge', agentKey: 'baton-agent', agentName: 'Baton' };
+const NO_ROVO = "Rovo isn't available on this site, so the Baton agent can't open here.";
+
+/** Opens the Baton agent in Rovo Chat; rovo.open() does nothing on sites without Rovo, so check first. */
+async function openAgent(prompt, setError) {
+  setError(null);
+  try {
+    if (!(await rovo.isEnabled())) {
+      setError(NO_ROVO);
+      return;
+    }
+    await rovo.open({ ...AGENT, prompt });
+  } catch {
+    setError(NO_ROVO);
+  }
+}
 
 const TYPES = [
   { label: 'Decision', value: 'decision', placeholder: 'Keep Stripe as the only processor', why: 'Why was this decided?' },
@@ -291,10 +306,7 @@ function App() {
   const level = LEVEL[readiness.level] ?? LEVEL.low;
   const empty = !record.state && !record.decisions.length && !record.deadEnds.length && !record.nextSteps.length && !record.questions.length;
 
-  const ask = () =>
-    rovo.open({ ...AGENT, prompt: `What do I need to know before picking up ${issueKey}?` }).catch(() =>
-      setError('Rovo is not available on this site.'),
-    );
+  const ask = () => openAgent(`What do I need to know before picking up ${issueKey}?`, setError);
 
   return (
     <Stack space="space.200">

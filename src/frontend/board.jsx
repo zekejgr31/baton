@@ -59,9 +59,12 @@ const HEAD = {
   ],
 };
 
+const NO_ROVO = "Rovo isn't available on this site, so the Baton agent can't open here.";
+
 function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   const load = async () => {
     setError(null);
@@ -89,36 +92,47 @@ function App() {
   if (!data) return <Spinner label="Loading hand-offs" />;
 
   const { rows, summary, projectKey } = data;
-  const ask = () =>
-    rovo
-      .open({
+  const ask = async () => {
+    setNotice(null);
+    try {
+      if (!(await rovo.isEnabled())) {
+        setNotice(NO_ROVO);
+        return;
+      }
+      await rovo.open({
         type: 'forge',
         agentKey: 'baton-agent',
         agentName: 'Baton',
         prompt: `Which hand-offs in ${projectKey} are at risk, and what is missing in each?`,
-      })
-      .catch(() => setError('Rovo is not available on this site.'));
+      });
+    } catch {
+      setNotice(NO_ROVO);
+    }
+  };
 
   return (
     <Stack space="space.300">
       <Inline spread="space-between" alignBlock="center">
-        <Stack space="space.050">
-          <Heading size="large">Hand-off board</Heading>
-          <Text color="color.text.subtle">
-            Every work item with Baton context in {projectKey}, riskiest first. Fix the gaps before work changes hands.
-          </Text>
-        </Stack>
+        <Text color="color.text.subtle">
+          Every work item with Baton context in {projectKey}, riskiest first. Fix the gaps before work changes hands.
+        </Text>
         <Button appearance="primary" onClick={ask}>
           Ask Baton about this project
         </Button>
       </Inline>
+      {notice ? (
+        <SectionMessage appearance="information">
+          <Text>{notice}</Text>
+        </SectionMessage>
+      ) : null}
 
       <Inline space="space.150" shouldWrap>
         <Stat label="Tracked work items" value={summary.tracked} />
         <Stat label="Average readiness" value={`${summary.average}/100`} />
         <Stat label="At risk (open)" value={summary.atRisk} hint="Readiness below 50" />
         <Stat label="Stale state (open)" value={summary.stale} hint="Not updated in 7+ days" />
-        <Stat label="Lessons captured" value={summary.deadEnds} hint={`${summary.decisions} decisions`} />
+        <Stat label="Decisions recorded" value={summary.decisions} hint="With the reason why" />
+        <Stat label="Dead ends logged" value={summary.deadEnds} hint="So nobody repeats them" />
       </Inline>
 
       {rows.length ? (
