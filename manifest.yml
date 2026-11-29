@@ -8,6 +8,16 @@ modules:
       title: Baton handoff
       icon: resource:assets;baton.svg
 
+  jira:issueContext:
+    - key: baton-context
+      resource: context
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Baton hand-off
+      label: Baton hand-off
+      icon: resource:assets;baton.svg
+
   jira:projectPage:
     - key: baton-board
       resource: board
@@ -264,6 +274,8 @@ resources:
     path: src/frontend/index.jsx
   - key: board
     path: src/frontend/board.jsx
+  - key: context
+    path: src/frontend/context.jsx
   - key: assets
     path: assets
 

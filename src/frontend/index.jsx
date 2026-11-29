@@ -26,6 +26,7 @@ import ForgeReconciler, {
 } from '@forge/react';
 import { invoke, rovo } from '@forge/bridge';
 import { actorLabel, relativeTime } from '../core/render.js';
+import { useIssueRefresh } from './refresh.js';
 
 const AGENT = { type: 'forge', agentKey: 'baton-agent', agentName: 'Baton' };
 const NO_ROVO = "Rovo isn't available on this site, so the Baton agent can't open here.";
@@ -252,7 +253,7 @@ function ForAgents({ markdown, mcpUrl }) {
           <Heading size="xxsmall">Connect Claude Code</Heading>
           <CodeBlock language="bash" text={`claude mcp add --transport http baton ${mcpUrl}`} />
           <Text size="small" color="color.text.subtlest">
-            An admin turns on external access once per site: Atlassian Administration, Apps, Connected apps, Baton, Tools.
+            A site admin turns tools on once: Atlassian Administration › Apps › Sites › your site › Connected apps › Baton › View app details › Tools › Enable tools. Then run /mcp in Claude Code to sign in.
           </Text>
         </Stack>
       ) : null}
@@ -291,6 +292,20 @@ function App() {
   useEffect(() => {
     call('load');
   }, [call]);
+
+  // Silent re-read when the work item changes, so comment capture shows up without a reload.
+  const refresh = useCallback(async () => {
+    try {
+      const res = await invoke('load');
+      if (res?.ok) {
+        setView(res.data);
+        setConnected(res.data.connected ?? []);
+      }
+    } catch {
+      // keep the current view; the next change or a reload will try again
+    }
+  }, []);
+  useIssueRefresh(refresh);
 
   if (!view && !error) return <Spinner label="Loading the handoff" />;
   if (!view) {
