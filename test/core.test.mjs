@@ -212,3 +212,9 @@ test('relative time', () => {
   assert.equal(relativeTime('2026-11-22T18:00:00Z', NOW), '2 days ago');
   assert.equal(relativeTime('2026-10-01T18:00:00Z', NOW), 'Oct 1');
 });
+
+test('a decision that already ends with a period is not followed by a double period', async () => {
+  const { bare } = await import('../src/core/render.js');
+  assert.equal(bare('Keep Stripe as the only processor.'), 'Keep Stripe as the only processor');
+  assert.equal(bare('  no punctuation '), 'no punctuation');
+});

@@ -37,6 +37,9 @@ export function actorLabel(by) {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** Text without a closing period, so "Keep Stripe." + ". Why:" never doubles the dot. */
+export const bare = (t) => String(t ?? '').trim().replace(/[.;,]+$/, '');
+
 export function relativeTime(iso, now = new Date()) {
   if (!iso) return '';
   const then = new Date(iso);
@@ -81,7 +84,7 @@ export function renderBriefMarkdown(input, meta = {}, connected = [], now = new 
   if (record.decisions.length) {
     lines.push(`## Decisions (${record.decisions.length})`);
     record.decisions.forEach((d, i) => {
-      lines.push(`${i + 1}. **${d.text}**${d.why ? `. Why: ${d.why}` : ''} ${credit(d, now)}`);
+      lines.push(`${i + 1}. **${bare(d.text)}**${d.why ? `. Why: ${d.why}` : ''} ${credit(d, now)}`);
     });
     lines.push('');
   }
@@ -89,7 +92,7 @@ export function renderBriefMarkdown(input, meta = {}, connected = [], now = new 
   if (record.deadEnds.length) {
     lines.push(`## Tried and failed: do not repeat (${record.deadEnds.length})`);
     record.deadEnds.forEach((d) => {
-      lines.push(`- **${d.text}**${d.why ? `. Why it failed: ${d.why}` : ''} ${credit(d, now)}`);
+      lines.push(`- **${bare(d.text)}**${d.why ? `. Why it failed: ${d.why}` : ''} ${credit(d, now)}`);
     });
     lines.push('');
   }
@@ -165,7 +168,7 @@ export function buildHandoffCommentAdf(input, meta = {}, newAssignee = null, now
     content.push(heading('Already decided'));
     content.push(
       bulletList(
-        record.decisions.slice(-4).map((d) => [strong(d.text), ...(d.why ? [text(`. Why: ${d.why}`)] : [])]),
+        record.decisions.slice(-4).map((d) => [strong(bare(d.text)), ...(d.why ? [text(`. Why: ${d.why}`)] : [])]),
       ),
     );
   }
@@ -173,7 +176,7 @@ export function buildHandoffCommentAdf(input, meta = {}, newAssignee = null, now
     content.push(heading('Already tried, please do not repeat'));
     content.push(
       bulletList(
-        record.deadEnds.slice(-4).map((d) => [strong(d.text), ...(d.why ? [text(`. It failed because ${d.why}`)] : [])]),
+        record.deadEnds.slice(-4).map((d) => [strong(bare(d.text)), ...(d.why ? [text(`. It failed because ${d.why}`)] : [])]),
       ),
     );
   }
