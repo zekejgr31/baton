@@ -22,7 +22,7 @@ everywhere work happens:
 
 ## See it
 
-**Demo video:** coming soon (YouTube).
+**Demo video (3 min):** https://youtu.be/EUzCubVI1no
 
 | | |
 |---|---|
