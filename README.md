@@ -20,6 +20,19 @@ everywhere work happens:
 | **Rovo** | The *Baton* agent answers "what do I need to know before picking this up?" and records new context |
 | **MCP** | Claude Code, Cursor or any MCP client reads the brief before coding and records decisions and dead ends |
 
+## See it
+
+**Demo video:** coming soon (YouTube).
+
+| | |
+|---|---|
+| ![The hand-off brief on a work item](docs/screenshots/01-brief.jpg) | ![Captured from a comment, with the readiness gap](docs/screenshots/02-capture.jpg) |
+| **The brief:** state, decisions and why, dead ends, next steps, questions | **Capture from a comment:** the panel refreshes itself and shows what is missing |
+| ![Rovo asks before it writes](docs/screenshots/04-rovo-confirm.jpg) | ![Automatic hand-off note on reassignment](docs/screenshots/05-handoff-note.jpg) |
+| **Rovo records a decision** only after you confirm it | **Reassign the work item** and the new owner gets a hand-off note |
+| ![Hand-off board, riskiest first](docs/screenshots/06-board.jpg) | ![Claude Code reads the hand-off over MCP](docs/screenshots/07-claude-code-mcp.jpg) |
+| **Hand-off board:** every work item ranked by readiness | **Claude Code over MCP** reads the brief, fixes the bug, writes back |
+
 ## How it works
 
 ```
@@ -62,6 +75,15 @@ A site admin enables the tools once (Atlassian Administration → Apps → Conne
 Tools). Then drop [`agent-skills/baton/SKILL.md`](agent-skills/baton/SKILL.md) into your agent's
 skills so it reads the brief before coding, records dead ends as they happen, and updates the state
 before the session ends.
+
+### Try the coding-agent loop
+
+[`examples/checkout-service`](examples/checkout-service) is the small repo used in the demo: EU card
+payments fail after the 3-D Secure redirect (two tests fail). Create a work item with a hand-off
+(for example `Tried: disabling 3DS for EU cards, failed because banks rejected the charges`), connect
+Claude Code to Baton as above, and ask it to pick the work item up. It reads the brief first, avoids
+the recorded dead ends, fixes the bug and writes back the state, a decision and next steps, credited
+as *Claude Code via MCP for you*.
 
 ## Develop
 

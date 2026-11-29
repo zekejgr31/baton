@@ -1,0 +1,10 @@
+﻿{
+  "name": "checkout-service",
+  "version": "1.4.2",
+  "private": true,
+  "type": "module",
+  "description": "Card checkout for the storefront: charges, 3-D Secure and refunds.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
