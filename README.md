@@ -57,6 +57,7 @@ everywhere work happens:
 
 | Module | Key | Purpose |
 |---|---|---|
+| `jira:issueContext` | `baton-context` | Readiness and brief in the details sidebar of every work item |
 | `jira:issuePanel` | `baton-panel` | Brief, readiness, capture form, MCP setup |
 | `jira:projectPage` | `baton-board` | Project-wide hand-off readiness, riskiest first |
 | `rovo:agent` | `baton-agent` | Conversational hand-offs |
@@ -64,6 +65,7 @@ everywhere work happens:
 | `rovo:mcp` | `baton-mcp` | Exposes the six actions as MCP tools |
 | `action` × 6 | `baton-*` | Get brief, record decision, record failed attempt, update state, search, list |
 | `trigger` × 2 | comment, assigned | Capture from comments; hand-off note on reassignment |
+| `scheduledTrigger` | `baton-personal-data-report` | Weekly personal data report: erases closed accounts, refreshes renamed ones |
 
 ## Use it from Claude Code
 
