@@ -249,6 +249,11 @@ modules:
       events:
         - avi:jira:assigned:issue
 
+  scheduledTrigger:
+    - key: baton-personal-data-report
+      function: personal-data-report
+      interval: week
+
   function:
     - key: panel-resolver
       handler: index.panelResolver
@@ -268,6 +273,8 @@ modules:
       handler: index.onComment
     - key: trigger-assigned
       handler: index.onAssigned
+    - key: personal-data-report
+      handler: index.reportPersonalData
 
 resources:
   - key: panel
@@ -285,6 +292,7 @@ permissions:
     - write:jira-work
     - read:jira-user
     - storage:app
+    - report:personal-data
     - read:graph:issue:jira
     - read:graph:pull-request:external
     - read:graph:deployment:external

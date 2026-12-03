@@ -1,6 +1,6 @@
 # Baton privacy policy
 
-_Last updated: November 24, 2026_
+_Last updated: December 2, 2026_
 
 Baton is a Forge app for Jira. This policy explains what data it handles.
 
@@ -32,6 +32,13 @@ your data for any other purpose, and does not use it to train models.
 Records stay until someone removes the entries in the Baton panel or the app is uninstalled. When the
 app is uninstalled, Forge hosted storage for the installation is deleted according to Atlassian's
 hosted storage data lifecycle.
+
+## Closed accounts and name changes
+
+Once a week Baton reports the Atlassian account IDs it stores to Atlassian's personal data reporting
+API, as Atlassian requires. When Atlassian answers that an account was closed, Baton removes that
+account ID and name from every entry; the entry stays, credited to "Former user". When a person
+changes their name, Baton updates it.
 
 ## Contact
 

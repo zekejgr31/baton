@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Hand-offs for humans and AI agents, in Jira, Rovo and MCP.",
   "scripts": {
-    "test": "node --test test/core.test.mjs"
+    "test": "node --test test/core.test.mjs test/privacy.test.mjs"
   },
   "license": "MIT",
   "dependencies": {

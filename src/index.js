@@ -8,3 +8,4 @@ export {
   listProjectHandoffs,
 } from './actions.js';
 export { onComment, onAssigned } from './triggers.js';
+export { reportPersonalData } from './privacy.js';

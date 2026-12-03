@@ -63,7 +63,12 @@ export async function onAssigned(event) {
     const at = new Date().toISOString();
     const next = { ...current, lastAssigneeId: assignee.accountId, lastHandoffAt: at };
     next.activity = [
-      { at, type: 'handoff', action: 'passed', by: makeActor({ source: 'handoff', name: assignee.displayName }) },
+      {
+        at,
+        type: 'handoff',
+        action: 'passed',
+        by: makeActor({ source: 'handoff', accountId: assignee.accountId, name: assignee.displayName }),
+      },
       ...current.activity,
     ].slice(0, 25);
     return { record: next, changed: true };
